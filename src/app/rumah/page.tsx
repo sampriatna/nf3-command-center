@@ -53,13 +53,14 @@ export default function OwnerHomePage() {
     return () => abort.abort();
   }, []);
   const canShow = state.kind === "ready" || state.kind === "no_snapshot";
+  const fnb = state.kind === "ready" ? state.report.business.filter((row) => ["nusa food", "f&b", "nusa food (f&b)"].includes(row.business.trim().toLowerCase())) : [];
   const todayWib = (d = new Date()) => d.toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
   return (
     <main className="mx-auto min-h-screen max-w-5xl px-4 pb-12 pt-8 sm:px-8 sm:pt-12">
       <header className="mb-6 rounded-3xl bg-slate-950 px-5 py-8 text-white sm:p-10">
         <p className="text-xs font-bold uppercase tracking-widest text-teal-300">Rumah NF3 · Khusus owner</p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">Apa yang perlu dilihat hari ini?</h1>
-        <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-300">Lihat uang tercatat dan pekerjaan yang perlu ditindaklanjuti. Keputusan tetap dilakukan di aplikasi asal.</p>
+        <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-300">Lihat pengeluaran F&B, omzet Nusa Fishing, dan pekerjaan yang perlu ditindaklanjuti. Keputusan tetap dilakukan di aplikasi asal.</p>
       </header>
       {!canShow && <section className={box} aria-live="polite">
         {state.kind === "loading" && <p>Memeriksa akses owner…</p>}
@@ -67,27 +68,30 @@ export default function OwnerHomePage() {
         {state.kind === "forbidden" && <p>Halaman ini hanya untuk owner.</p>}
         {state.kind === "unavailable" && <p>Akses owner belum bisa diverifikasi. Tidak ada angka yang ditampilkan.</p>}
       </section>}
-      {canShow && <div className="grid gap-4 md:grid-cols-2">
+      {canShow && <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <section className={box} aria-labelledby="kas">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">01 · Catatin</p>
-          <h2 id="kas" className="mt-2 text-xl font-semibold">Arus kas tercatat</h2>
+          <h2 id="kas" className="mt-2 text-xl font-semibold">Pengeluaran F&B</h2>
           {state.kind === "ready" ? <>
             <p className="mt-2 text-sm text-slate-600">Snapshot {day(state.report.from)} sampai {day(state.report.asOf)} · Bukan data langsung{state.report.asOf !== todayWib() ? " · Bukan angka hari ini" : ""}.</p>
             <ul className="mt-3 divide-y divide-slate-200">
-              {state.report.business.map((b) => <li className="py-3" key={b.businessId}>
+              {fnb.map((b) => <li className="py-3" key={b.businessId}>
                 <p className="font-semibold">{b.business}</p>
-                <dl className="mt-1 grid grid-cols-2 gap-2 text-sm">
-                  <div><dt className="text-slate-600">Kas masuk</dt><dd>{currency.format(b.cashIn)}</dd></div>
-                  <div><dt className="text-slate-600">Kas keluar</dt><dd>{currency.format(b.cashOut)}</dd></div>
-                </dl>
+                <p className="mt-1 text-sm">Kas keluar tercatat: {currency.format(b.cashOut)}</p>
               </li>)}
             </ul>
+            {fnb.length === 0 && <p className="mt-3 text-sm text-slate-600">Data F&B belum teridentifikasi di snapshot. Angkanya tidak ditampilkan.</p>}
             <p className="mt-2 text-xs text-slate-600">Bukan omzet atau laba. Transfer internal dan koreksi saldo tidak dihitung.</p>
           </> : <p className="mt-2 text-sm text-slate-600">Snapshot Catatin belum tersedia atau belum bisa dibaca. Angkanya tidak ditampilkan.</p>}
           <Link className={action + " mt-4"} href="/finance/catatin">Buka rincian Catatin</Link>
         </section>
+        <section className={box} aria-labelledby="moka">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">02 · Moka</p>
+          <h2 id="moka" className="mt-2 text-xl font-semibold">Omzet Nusa Fishing</h2>
+          <p className="mt-2 text-sm text-slate-600">Ringkasan omzet dari Moka belum terverifikasi. Tidak memakai angka iklan atau pengeluaran Catatin sebagai pengganti.</p>
+        </section>
         <section className={box} aria-labelledby="task">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">02 · Task NF3</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">03 · Task NF3</p>
           <h2 id="task" className="mt-2 text-xl font-semibold">Tugas dan keputusan</h2>
           <p className="mt-2 text-sm text-slate-600">Jumlah tugas lewat tenggat dan pengajuan menunggu ACC belum tersambung. Lihat status resmi di Task; halaman ini tidak menyetujui pengajuan.</p>
           <div className="mt-4 flex flex-wrap gap-2">
